@@ -1,18 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import GoogleSignInButton from "../components/GoogleSignInButton";
-import OtpModal from "../components/OtpModal";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [otpModalOpen, setOtpModalOpen] = useState(false);
-  const [otpModalMode, setOtpModalMode] = useState("reset_password");
 
-  const { login, googleLogin } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -29,32 +25,6 @@ const Login = () => {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleGoogleSuccess = async (credential) => {
-    setError("");
-    setSubmitting(true);
-    try {
-      await googleLogin(credential);
-      navigate("/");
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Google sign-in failed. Please try again."
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const openForgotPassword = () => {
-    setOtpModalMode("reset_password");
-    setOtpModalOpen(true);
-  };
-
-  const openOtpLogin = () => {
-    setOtpModalMode("login");
-    setOtpModalOpen(true);
   };
 
   return (
@@ -81,25 +51,7 @@ const Login = () => {
             </div>
           )}
 
-          {/* Google Sign In */}
-          <div className="mt-5">
-            <GoogleSignInButton
-              text="signin_with"
-              disabled={submitting}
-              onSuccess={handleGoogleSuccess}
-              onError={setError}
-            />
-          </div>
-
-          {/* Divider */}
-          <div className="relative my-4 flex items-center justify-center">
-            <div className="w-full border-t border-ink/10" />
-            <span className="absolute bg-paper px-2 text-xs uppercase tracking-wider text-slate">
-              or continue with email
-            </span>
-          </div>
-
-          <form onSubmit={handleSubmit} className="mt-4">
+          <form onSubmit={handleSubmit} className="mt-5">
             <div>
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate">
                 Email
@@ -116,18 +68,9 @@ const Login = () => {
             </div>
 
             <div className="mt-4">
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="block text-xs font-medium uppercase tracking-wide text-slate">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={openForgotPassword}
-                  className="text-xs text-ledger hover:underline font-medium"
-                >
-                  Forgot password?
-                </button>
-              </div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate">
+                Password
+              </label>
               <input
                 type="password"
                 required
@@ -148,17 +91,6 @@ const Login = () => {
             </button>
           </form>
 
-          {/* OTP Quick Login Button */}
-          <div className="mt-3 text-center">
-            <button
-              type="button"
-              onClick={openOtpLogin}
-              className="text-xs text-slate hover:text-ink transition font-medium"
-            >
-              ✉️ Sign in with One-Time Email Code (OTP)
-            </button>
-          </div>
-
           <p className="mt-6 text-center text-sm text-slate border-t border-ink/10 pt-4">
             Don't have an account?{" "}
             <Link
@@ -170,14 +102,6 @@ const Login = () => {
           </p>
         </div>
       </div>
-
-      {/* OTP Password Reset & Passwordless Login Modal */}
-      <OtpModal
-        isOpen={otpModalOpen}
-        onClose={() => setOtpModalOpen(false)}
-        initialMode={otpModalMode}
-        onSuccessLogin={() => navigate("/")}
-      />
     </div>
   );
 };
